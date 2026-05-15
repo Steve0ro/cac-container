@@ -1,0 +1,45 @@
+## CAC Browser — podman-compose / docker-compose
+##
+## For Firefox instead of Chromium:
+##   CAC_BROWSER=firefox podman-compose up
+
+services:
+  cac-browser:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cac-browser
+    hostname: cac-browser
+    command: "${CAC_BROWSER:-chromium-browser}"
+    user: "${UID:-1000}:${GID:-1000}"
+    userns_mode: keep-id
+
+    environment:
+      - DISPLAY=${DISPLAY}
+      - HOME=/home/cacuser
+      - WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-}
+      - XDG_RUNTIME_DIR=/run/user/1000
+      - PULSE_SERVER=unix:/run/user/1000/pulse/native
+
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /run/pcscd:/run/pcscd:ro
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}/pulse/native:/run/user/1000/pulse/native
+      - ${XDG_RUNTIME_DIR:-/run/user/1000}/pipewire-0:/run/user/1000/pipewire-0
+      - cac-browser-profile:/home/cacuser/.config
+      - ${HOME}/Downloads:/home/cacuser/Downloads
+
+    devices:
+      - /dev/bus/usb:/dev/bus/usb
+      - /dev/dri:/dev/dri
+
+    ipc: host
+
+    security_opt:
+      - seccomp=unconfined
+      - label=disable
+
+    restart: "no"
+
+volumes:
+  cac-browser-profile:
